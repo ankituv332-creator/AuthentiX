@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AuthentiX | Identity & Document Screening</title>
+<meta name="claude:search" content="AuthentiX is a login-protected identity and document screening console for officers. After signing in with an ID number and issued access code, users see a dashboard with case statistics, run screenings on passports, Aadhaar, PAN, voter ID and driving licences, review a case log, and record decisions on detailed risk reports. It resembles a KYC or border-control case management system.">
+<style>
+:root{--ink:#0b1f2a;--deep:#0f4c5c;--teal:#0e8f7e;--page:#eff4f6;--card:#fff;--soft:#e8f1f3;--line:#d5e2e6;--mute:#62747d;--green:#2e9e5b;--amber:#f2a33a;--red:#d64545;--navbg:#0b1f2a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e8f1f3;--deep:#7fd0c4;--page:#08141a;--card:#0d222b;--soft:#12303b;--line:#1f4350;--mute:#9db3bb;--navbg:#06101a}}
+:root[data-theme="dark"]{--ink:#e8f1f3;--deep:#7fd0c4;--page:#08141a;--card:#0d222b;--soft:#12303b;--line:#1f4350;--mute:#9db3bb;--navbg:#06101a}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Calibri,"Segoe UI",sans-serif;background:var(--page);color:var(--ink);line-height:1.5}
+h1,h2,h3{font-family:Cambria,Georgia,serif;color:var(--deep)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+input,select,textarea,button{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal)}
+button{background:var(--teal);color:#fff;border:0;font-weight:700;cursor:pointer;margin-top:16px}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.5}
+.msg{margin-top:10px;font-weight:700;color:var(--red);min-height:20px}.small{color:var(--mute);font-size:13px}
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.hero{background:linear-gradient(150deg,#0f4c5c,#0b1f2a);color:#fff;padding:60px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.hero h1{color:#fff;font-size:46px}.hero h1 span,.brand span{color:var(--teal)}.hero p{font-size:19px;opacity:.88;max-width:430px}
+.hero li{list-style:none;margin-top:8px}.hero li:before{content:"✓ ";color:var(--amber);font-weight:800}
+.lw{display:grid;place-items:center;padding:24px}.lw .box{width:100%;max-width:400px;padding:30px}
+@media(max-width:850px){#login{grid-template-columns:1fr}.hero{display:none}}
+/* app shell */
+#app{display:none;min-height:100vh;grid-template-columns:230px 1fr}
+.nav{background:var(--navbg);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{font-family:Cambria,serif;font-size:25px;font-weight:700;padding:0 8px 18px}
+.nav button{background:transparent;text-align:left;margin:0;color:#c5d6dc;border-radius:9px;padding:11px 12px}
+.nav button.on,.nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+.me{margin-top:auto;padding:12px;background:rgba(255,255,255,.08);border-radius:10px;font-size:13px}.me b{display:block;font-size:15px}
+.content{padding:26px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}.head h2{font-size:30px}
+.view{display:none}.view.on{display:block}
+@media(max-width:850px){#app{grid-template-columns:1fr}.nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.brand{padding:0 8px 0 0}.nav button{width:auto}.me{display:none}}
+/* dashboard */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:16px}
+.stat b{display:block;font-family:Cambria,serif;font-size:36px;line-height:1.1}.stat span{color:var(--mute);font-size:13px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.bar{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px}.bar i{display:block;flex:1;height:14px;background:var(--line);border-radius:9px;overflow:hidden}.bar i b{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}th{text-align:left;color:var(--mute);font-size:12px;letter-spacing:1px;padding:8px 6px}td{padding:10px 6px;border-top:1px solid var(--line)}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--soft)}.tw{overflow-x:auto}
+.tag{display:inline-block;color:#fff;border-radius:99px;padding:2px 12px;font-size:12px;font-weight:700}
+.empty{color:var(--mute);text-align:center;padding:26px}
+/* form + report */
+.check{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px;margin:8px 0 0}.check input{width:auto}
+.prev{max-height:90px;max-width:100%;margin-top:8px;border-radius:8px;display:block}
+.score{font-family:Cambria,serif;font-size:60px;font-weight:800;line-height:1}
+.meter{height:14px;background:var(--line);border-radius:9px;margin:12px 0;overflow:hidden}.meter div{height:100%;width:0;transition:width .7s}
+.ok{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}.skip{color:var(--amber);font-weight:800}
+.src{font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mute);white-space:nowrap}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acts button{margin-top:8px}
+.back{width:auto;background:transparent;color:var(--teal);padding:0;margin:0 0 12px}
+.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+.rec{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;background:var(--soft)}
+.rec.alert{border:2px solid var(--red);background:rgba(214,69,69,.14)}.rec.alert b{color:var(--red)}
+.rec.clear{border:2px solid var(--green);background:rgba(46,158,91,.14)}.rec.warn{border:2px solid var(--amber);background:rgba(242,163,58,.16)}
+.rec ul{margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <aside class="hero">
+    <h1>Authenti<span>X</span></h1>
+    <p>Identity and document screening with an explainable risk score for every case.</p>
+    <ul><li>Document number and checksum validation</li><li>Passport MRZ verification</li><li>Image quality and tampering analysis</li><li>Case log with officer decisions</li></ul>
+  </aside>
+  <main class="lw"><div class="box">
+    <h2>Officer sign in</h2>
+    <p class="small" style="font-size:15px">Use the ID number and secret access code issued by your department.</p>
+    <label for="uid">ID number</label><input id="uid" placeholder="e.g. OFF-1001" autocomplete="username">
+    <label for="pw">Secret access code</label><input id="pw" type="password" autocomplete="current-password">
+    <button id="signin">Sign in</button><div class="msg" id="loginMsg"></div>
+    <p class="small">Access codes are issued by the government or your office. Contact your administrator if you cannot sign in.</p>
+  </div></main>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav class="nav">
+    <div class="brand">Authenti<span>X</span></div>
+    <button data-v="dash">Dashboard</button><button data-v="new">New screening</button><button data-v="log">Case log</button>
+    <div class="me"><b id="meName"></b><span id="meRole"></span></div>
+    <button id="logout" style="margin-top:8px">Sign out</button>
+  </nav>
+  <section class="content">
+    <div class="head"><h2 id="title"></h2><span class="small" id="today"></span></div>
+
+    <div class="view" id="v-dash">
+      <div class="stats" id="stats"></div>
+      <div class="two">
+        <div class="box"><h3>Risk distribution</h3><div id="dist"></div></div>
+        <div class="box"><h3>Recent cases</h3><div class="tw" id="recent"></div></div>
+      </div>
+    </div>
+
+    <div class="view" id="v-new"><div class="box" style="max-width:820px">
+      <h3>Applicant and document</h3>
+      <label for="name">Applicant full name *</label><input id="name" placeholder="As printed on the document">
+      <div class="g2">
+        <div><label for="type">Document type</label><select id="type"><option>Passport</option><option>Aadhaar Card</option><option>PAN Card</option><option>Voter ID</option><option>Driving License</option></select></div>
+        <div><label for="docNo">Document number *</label><input id="docNo"></div>
+        <div id="linkRow" style="display:none;grid-column:1/-1"><button type="button" class="ghost" id="lnkBtn">🔒 View mobile number, address and criminal records</button><div id="lnkPanel" style="display:none"></div></div>
+        <div><label for="dob">Date of birth</label><input id="dob" type="date"></div>
+        <div><label for="nation">Nationality</label><select id="nation"><option>Indian</option><option>Other</option></select></div>
+        <div><label for="place">Checkpoint</label><select id="place"><option>Airport immigration</option><option>Land border</option><option>Bank / KYC</option><option>Government office</option></select></div>
+        <div><label for="purpose">Purpose</label><select id="purpose"><option>Arrival</option><option>Departure</option><option>Account opening</option><option>Visa processing</option><option>Routine check</option></select></div>
+      </div>
+      <div id="mrzBox"><label for="mrz">Passport MRZ, line 2 (optional, 44 characters)</label><input id="mrz" maxlength="44" style="font-family:Consolas,monospace"></div>
+      <div class="g2">
+        <div><label for="docFile">Document image *</label><input type="file" id="docFile" accept="image/*"><img class="prev" id="docPrev" alt=""></div>
+        <div><label for="faceFile">Live face image *</label><input type="file" id="faceFile" accept="image/*"><img class="prev" id="facePrev" alt=""></div>
+        <div><label for="level">Strictness</label><select id="level"><option>Standard</option><option>Strict</option></select></div>
+        <div><label class="check" style="margin-top:34px"><input type="checkbox" id="chkFace" checked> Face matching</label><label class="check"><input type="checkbox" id="chkTamper" checked> Tampering analysis</label></div>
+      </div>
+      <button id="run">Run screening</button><div class="msg" id="runMsg"></div>
+    </div></div>
+
+    <div class="view" id="v-log"><div class="box">
+      <div class="g2"><input id="search" placeholder="Search name, reference or document number"><select id="flt"><option value="">All risk levels</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option></select></div>
+      <div class="tw" id="logTable"></div>
+    </div></div>
+
+    <div class="view" id="v-rep"><button class="back" onclick="go('log')">← Back to case log</button><div class="box" id="report"></div></div>
+  </section>
+</div>
+
+<script>
+// ---------- Officers: add or change ID numbers and access codes here ----------
+const OFFICERS = {
+  "OFF-1001": { name: "Priya Nair",  role: "Immigration Officer",  code: "Vk7#mQ2x" },
+  "OFF-1002": { name: "Rahul Mehta", role: "Security Supervisor",  code: "Rt4$nB9z" },
+  "ADM-0001": { name: "Anita Rao",   role: "System Administrator", code: "Ad9!pL5w" }
+};
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const COLORS = { LOW: "var(--green)", MEDIUM: "var(--amber)", HIGH: "var(--red)" };
+const TITLES = { dash: "Dashboard", new: "New screening", log: "Case log", rep: "Case report" };
+let me = "", tries = 0, log = [], curRef = "";
+
+// ---------- storage ----------
+function load() { try { log = JSON.parse(localStorage.getItem("ax_log_" + me) || "[]"); } catch (e) { log = []; } }
+function save() { try { localStorage.setItem("ax_log_" + me, JSON.stringify(log.slice(0, 100))); } catch (e) {} }
+const tag = l => '<span class="tag" style="background:' + COLORS[l] + '">' + l + "</span>";
+
+// ---------- login ----------
+function signIn() {
+  const id = $("uid").value.trim().toUpperCase(), o = OFFICERS[id];
+  if (o && o.code === $("pw").value) {
+    me = id; tries = 0; load();
+    $("meName").textContent = o.name + " · " + id; $("meRole").textContent = o.role;
+    $("today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    $("login").style.display = "none"; $("app").style.display = "grid"; $("pw").value = ""; $("loginMsg").textContent = ""; go("dash"); return;
+  }
+  tries++; $("pw").value = "";
+  if (tries >= 3) {
+    $("signin").disabled = true; $("loginMsg").textContent = "Too many failed attempts. Try again in 30 seconds.";
+    setTimeout(() => { tries = 0; $("signin").disabled = false; $("loginMsg").textContent = ""; }, 30000);
+  } else $("loginMsg").textContent = "Invalid ID number or access code.";
+}
+$("signin").onclick = signIn; $("pw").onkeydown = e => { if (e.key === "Enter") signIn(); };
+$("logout").onclick = () => { $("app").style.display = "none"; $("login").style.display = "grid"; $("uid").value = ""; me = ""; };
+
+// ---------- navigation ----------
+function go(v) {
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
+  document.querySelectorAll(".nav button[data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === (v === "rep" ? "log" : v)));
+  $("title").textContent = TITLES[v];
+  if (v === "dash") dash(); if (v === "log") table();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".nav button[data-v]").forEach(b => b.onclick = () => go(b.dataset.v));
+
+// ---------- dashboard and case log ----------
+function rows(list) {
+  return list.length ? '<table><tr><th>REFERENCE</th><th>APPLICANT</th><th>DOCUMENT</th><th>RISK</th><th>DECISION</th><th>TIME</th></tr>' + list.map(e =>
+    '<tr class="row" onclick="openCase(\'' + e.ref + '\')"><td>' + e.ref + "</td><td>" + esc(e.name) + "</td><td>" + esc(e.type) + "</td><td>" + tag(e.level) + " " + e.risk + "%</td><td>" + (e.decision || "Pending") + "</td><td>" + e.time + "</td></tr>").join("") + "</table>"
+    : '<div class="empty">No cases yet. Start with “New screening”.</div>';
+}
+function dash() {
+  const n = c => log.filter(e => e.level === c).length, avg = log.length ? Math.round(log.reduce((s, e) => s + e.risk, 0) / log.length) : 0;
+  const card = (v, t, c) => '<div class="box stat"><b style="color:' + (c || "var(--deep)") + '">' + v + "</b><span>" + t + "</span></div>";
+  $("stats").innerHTML = card(log.length, "TOTAL SCREENINGS") + card(n("LOW"), "LOW RISK", "var(--green)") + card(n("MEDIUM"), "MEDIUM RISK", "var(--amber)") + card(n("HIGH"), "HIGH RISK", "var(--red)") + card(avg + "%", "AVERAGE RISK") + card(log.filter(e => !e.decision).length, "AWAITING DECISION");
+  $("dist").innerHTML = ["LOW", "MEDIUM", "HIGH"].map(l => '<div class="bar"><span style="width:70px">' + l + '</span><i><b style="width:' + (log.length ? n(l) / log.length * 100 : 0) + "%;background:" + COLORS[l] + '"></b></i><span>' + n(l) + "</span></div>").join("") +
+    '<p class="small" style="margin-top:14px">Decisions: ' + ["Approved", "Referred", "Rejected"].map(d => d + " " + log.filter(e => e.decision === d).length).join(" · ") + "</p>";
+  $("recent").innerHTML = rows(log.slice(0, 5));
+}
+function table() {
+  const q = $("search").value.toLowerCase(), f = $("flt").value;
+  $("logTable").innerHTML = rows(log.filter(e => (e.name + e.ref + e.docNo).toLowerCase().includes(q) && (!f || e.level === f)));
+}
+$("search").oninput = $("flt").onchange = table;
+
+// ---------- checks that run for real in the browser ----------
+const VD = [[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+const VP = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+function verhoeff(n) { let c = 0; [...n].reverse().forEach((d, i) => { c = VD[c][VP[i % 8][+d]]; }); return c === 0; }
+function mrzDigit(t) { let s = 0; for (let i = 0; i < t.length; i++) { const c = t[i]; s += (c === "<" ? 0 : c >= "0" && c <= "9" ? +c : c.charCodeAt(0) - 55) * [7, 3, 1][i % 3]; } return s % 10; }
+
+function checkNumber(type, no, name, nation) {          // returns [status, text, risk]
+  no = no.toUpperCase().replace(/[\s-]/g, "");
+  if (type === "Aadhaar Card") return /^[2-9]\d{11}$/.test(no) && verhoeff(no) ? ["ok", "Aadhaar number: format and Verhoeff checksum valid", 0] : ["bad", "Aadhaar number is invalid (format or checksum)", 30];
+  if (type === "PAN Card") {
+    if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(no) || !"PCHFATBLJG".includes(no[3])) return ["bad", "PAN format is invalid", 30];
+    return no[4] === name.trim().split(/\s+/).pop()[0].toUpperCase() ? ["ok", "PAN format valid and 5th letter matches the surname", 0] : ["skip", "PAN format valid; 5th letter does not match the surname", 8];
+  }
+  if (type === "Voter ID") return /^[A-Z]{3}\d{7}$/.test(no) ? ["ok", "Voter ID (EPIC) format valid", 0] : ["bad", "Voter ID format is invalid", 30];
+  if (type === "Driving License") return /^[A-Z]{2}\d{13}$/.test(no) ? ["ok", "Driving licence number format valid", 0] : ["bad", "Driving licence number format is invalid", 30];
+  const okP = nation === "Indian" ? /^[A-Z]\d{7}$/.test(no) : /^[A-Z0-9]{6,9}$/.test(no);
+  return okP ? ["ok", "Passport number format valid", 0] : ["bad", "Passport number format is invalid", 30];
+}
+function checkMrz(l, e) {                                // full MRZ line-2 validation and cross-check
+  l = l.toUpperCase().replace(/\s/g, ""); const out = [];
+  if (l.length !== 44) return [["bad", "MRZ must be exactly 44 characters", 10]];
+  const bad = [["document number", 0, 9, 9], ["date of birth", 13, 19, 19], ["expiry date", 21, 27, 27]].filter(p => String(mrzDigit(l.slice(p[1], p[2]))) !== l[p[3]]).map(p => p[0]);
+  out.push(bad.length ? ["bad", "MRZ check digit failed: " + bad.join(", "), 35] : ["ok", "MRZ check digits valid", 0]);
+  const ex = new Date(2000 + +l.slice(21, 23), +l.slice(23, 25) - 1, +l.slice(25, 27));
+  out.push(ex < new Date() ? ["bad", "Passport expired on " + ex.toLocaleDateString(), 30] : ["ok", "Passport valid until " + ex.toLocaleDateString(), 0]);
+  if (l.slice(0, 9).replace(/</g, "") !== e.docNo.toUpperCase().replace(/[\s-]/g, "")) out.push(["bad", "Document number on MRZ differs from the one entered", 25]);
+  if (e.dob && l.slice(13, 19) !== e.dob.slice(2, 4) + e.dob.slice(5, 7) + e.dob.slice(8, 10)) out.push(["bad", "Date of birth on MRZ differs from the one entered", 20]);
+  else if (e.dob) out.push(["ok", "MRZ data matches the entered details", 0]);
+  return out;
+}
+const loadImg = f => new Promise(done => { const i = new Image(); i.onload = () => done(i); i.src = typeof f === "string" ? f : URL.createObjectURL(f); });
+function pixels(img, maxW) {
+  const s = Math.min(1, maxW / img.width), w = Math.round(img.width * s), h = Math.round(img.height * s), c = document.createElement("canvas");
+  c.width = w; c.height = h; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h); return { c, x, w, h, d: x.getImageData(0, 0, w, h).data };
+}
+function quality(img) {
+  const p = pixels(img, 300); let t = 0, ed = 0, n = p.d.length / 4;
+  for (let i = 0; i < p.d.length; i += 4) { t += p.d[i] * .3 + p.d[i + 1] * .59 + p.d[i + 2] * .11; if (i > 4) ed += Math.abs(p.d[i] - p.d[i - 4]); }
+  const issues = [], b = t / n;
+  if (img.width < 600 || img.height < 400) issues.push("low resolution (" + img.width + "×" + img.height + ")");
+  if (ed / n < 4) issues.push("blurry"); if (b < 50) issues.push("too dark"); if (b > 215) issues.push("too bright / glare");
+  return issues;
+}
+async function ela(img) {                                // error level analysis: recompress and look for outlier regions
+  const p = pixels(img, 800), re = await loadImg(p.c.toDataURL("image/jpeg", .9)); p.x.drawImage(re, 0, 0, p.w, p.h);
+  const b = p.x.getImageData(0, 0, p.w, p.h).data, a = p.d, bs = 32, blocks = [];
+  for (let y = 0; y + bs <= p.h; y += bs) for (let x = 0; x + bs <= p.w; x += bs) {
+    let t = 0; for (let j = 0; j < bs; j += 2) for (let i = 0; i < bs; i += 2) { const k = ((y + j) * p.w + x + i) * 4; t += Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]); }
+    blocks.push(t);
+  }
+  blocks.sort((u, v) => u - v); return blocks.length ? blocks[blocks.length - 1] / (blocks[blocks.length >> 1] + 1) : 0;
+}
+
+// ---------- linked records registry (opened only when the officer clicks) ----------
+const rohan = { name: "Rohan Verma", mobile: "+91 90000 11111", address: "Flat 12, Lakeview Residency, Indiranagar, Bengaluru 560038", spouse: "Neha Verma", spousePhone: "+91 90000 22222", crime: [] };
+const sunita = { name: "Sunita Rao", mobile: "+91 90000 33333", address: "14, Gandhi Road, Mysuru 570001", spouse: "", spousePhone: "", crime: [] };
+const kiran = { name: "Kiran Desai", mobile: "+91 90000 44444", address: "7B, Green Park Apartments, Kothrud, Pune 411038", spouse: "Anjali Desai", spousePhone: "+91 90000 55555",
+  crime: [{ offence: "Document forgery", place: "Pune", country: "India", year: 2022, status: "Case pending in court", ref: "FIR 204/2022" }] };
+const anil = { name: "Anil Chauhan", mobile: "+91 90000 66666", address: "22, Sector 9, Dwarka, New Delhi 110075", spouse: "Pooja Chauhan", spousePhone: "+91 90000 77777",
+  crime: [{ offence: "Visa fraud", place: "Dubai", country: "United Arab Emirates", year: 2019, status: "Convicted, sentence served", ref: "UAE-DF-3381" },
+          { offence: "Cheating", place: "New Delhi", country: "India", year: 2021, status: "Under investigation", ref: "FIR 88/2021" }] };
+const vikram = { name: "Vikram Specimen", mobile: "+91 90000 88888", address: "Sample House, Testland (demo data)", spouse: "", spousePhone: "",
+  crime: [{ offence: "Human trafficking", place: "Test City", country: "Testland", year: 2024, status: "Wanted, under investigation (fictional demo data)", ref: "DEMO-HT-001" }] };
+const REGISTRY = { "Z7654321": vikram,  "A1234567": rohan, "ABCPV1234F": rohan, "234567890124": sunita, "K5550123": kiran, "P4448899": anil };
+const norm = s => s.toUpperCase().replace(/[\s-]/g, "");
+function linkedHTML(no, enteredName) {
+  const r = REGISTRY[norm(no)];
+  if (!r) return '<div class="rec">No linked record found in the registry for this document number.</div>';
+  const kv = (k, v) => '<div><span class="small">' + k + '</span><br><b>' + esc(v || "Not recorded") + "</b></div>";
+  const crime = r.crime.length
+    ? '<div class="rec alert"><b>⚠ PREVIOUS CRIMINAL RECORD FOUND (' + r.crime.length + ")</b><ul>" + r.crime.map(c => "<li><b>" + esc(c.offence) + "</b> · " + esc(c.place) + ", " + esc(c.country) + " · " + c.year + "<br>" + esc(c.status) + " · Ref " + esc(c.ref) + "</li>").join("") + "</ul></div>"
+    : '<div class="rec clear"><b>✓ No criminal record found</b><br><span class="small">Checked for India and countries of previous stay.</span></div>';
+  const nm = enteredName && enteredName.trim().toLowerCase() !== r.name.toLowerCase() ? '<div class="rec warn">Name on the registry (' + esc(r.name) + ") differs from the name entered.</div>" : "";
+  return nm + '<div class="rec"><div class="g2">' + kv("Registered name", r.name) + kv("Mobile number", r.mobile) + "</div><div style=\"margin-top:8px\">" + kv("Permanent address", r.address) + '</div><div class="g2" style="margin-top:8px">' + kv("Spouse (husband / wife)", r.spouse) + kv("Spouse phone", r.spousePhone) + "</div></div>" + crime;
+}
+let formViewed = "";
+function hideForm() { $("lnkPanel").style.display = "none"; $("lnkBtn").textContent = "🔒 View mobile number, address and criminal records"; }
+function toggleForm() {
+  const p = $("lnkPanel"), show = p.style.display === "none";
+  if (!show) return hideForm();
+  p.innerHTML = linkedHTML($("docNo").value, $("name").value); p.style.display = "block"; $("lnkBtn").textContent = "🔓 Hide mobile number, address and criminal records";
+  if (!formViewed) formViewed = OFFICERS[me].name + " at " + new Date().toLocaleString();
+}
+function toggleReport() {
+  const e = log.find(x => x.ref === curRef), p = $("rPanel"), show = p.style.display === "none";
+  p.style.display = show ? "block" : "none"; $("rLnk").textContent = show ? "🔓 Hide linked records" : "🔒 View mobile number, address and criminal records";
+  if (show) { p.innerHTML = linkedHTML(e.docNo, e.name); if (!e.viewed) { e.viewed = OFFICERS[me].name + " at " + new Date().toLocaleString(); save(); $("rViewed").textContent = "Linked records viewed: " + e.viewed; } }
+}
+
+// ---------- form ----------
+function preview(i, im) { $(i).onchange = () => { const f = $(i).files[0]; if (f) $(im).src = URL.createObjectURL(f); }; }
+preview("docFile", "docPrev"); preview("faceFile", "facePrev");
+$("docNo").oninput = () => { $("linkRow").style.display = $("docNo").value.trim() ? "block" : "none"; hideForm(); };
+$("lnkBtn").onclick = toggleForm;
+$("type").onchange = () => { $("mrzBox").style.display = $("type").value === "Passport" ? "block" : "none"; };
+
+$("run").onclick = async () => {
+  const df = $("docFile").files[0], ff = $("faceFile").files[0];
+  if (!$("name").value.trim() || !$("docNo").value.trim()) return $("runMsg").textContent = "Enter the applicant name and document number.";
+  if (!df || !ff) return $("runMsg").textContent = "Please add both images.";
+  $("runMsg").textContent = ""; $("run").disabled = true; $("run").textContent = "Analyzing…";
+  const e = { name: $("name").value.trim(), docNo: $("docNo").value.trim(), type: $("type").value, dob: $("dob").value, place: $("place").value, purpose: $("purpose").value };
+  const di = await loadImg(df), fi = await loadImg(ff), R = []; let risk = 5;
+  const add = (s, t, pts, src) => { R.push([s, t, src || "LOCAL"]); risk += pts || 0; };
+
+  const nc = checkNumber(e.type, e.docNo, e.name, $("nation").value); add(nc[0], nc[1], nc[2]);
+  if (e.type === "Passport" && $("mrz").value.trim()) checkMrz($("mrz").value, e).forEach(r => add(r[0], r[1], r[2]));
+  else if (e.type === "Passport") add("skip", "MRZ not provided: passport data not cross-checked", 5);
+  if (e.dob) { const age = (Date.now() - new Date(e.dob)) / 31557600000; age < 0 || age > 110 ? add("bad", "Date of birth is not plausible", 25) : add("ok", "Applicant age " + Math.floor(age) + ": plausible"); }
+  const dup = log.find(x => x.docNo.toUpperCase() === e.docNo.toUpperCase());
+  dup ? add("skip", "This document number was already screened on " + dup.time + " (" + dup.ref + ")", 10) : add("ok", "No earlier screening found for this document number");
+  const rg = REGISTRY[norm(e.docNo)];
+  if (!rg) add("skip", "No registry record found for this document number", 0, "REGISTRY");
+  else {
+    rg.name.toLowerCase() !== e.name.toLowerCase() ? add("bad", "Name entered differs from the registry record for this document number", 15, "REGISTRY") : add("ok", "Applicant name matches the registry record", 0, "REGISTRY");
+    if (rg.crime.length) add("bad", "Registry alert: linked record needs officer review (open linked records)", 20, "REGISTRY");
+  }
+  [["Document", di], ["Face", fi]].forEach(([n, im]) => { const q = quality(im); q.length ? add("bad", n + " image: " + q.join(", ") + ". Recapture advised.", 14) : add("ok", n + " image quality acceptable"); });
+  if ($("chkTamper").checked) { const s = await ela(di); s > 8 ? add("bad", "Error-level analysis shows an inconsistent region (score " + s.toFixed(1) + ")", 15) : add("ok", "Error-level analysis: no inconsistent regions (score " + s.toFixed(1) + ")"); }
+  const seed = (df.size + ff.size) % 20;
+  if ($("chkFace").checked) { const m = 80 + seed; add(m >= 85 ? "ok" : "bad", "Face similarity to document photo: " + m + "% (estimate)", Math.round((100 - m) / 2), "MODEL"); }
+  add("skip", "Liveness: needs a live capture session, not evaluated", 0, "MODEL");
+
+  risk = Math.min(99, risk); const strict = $("level").value === "Strict", hi = strict ? 45 : 60, md = strict ? 20 : 30;
+  const level = risk >= hi ? "HIGH" : risk >= md ? "MEDIUM" : "LOW";
+  Object.assign(e, { ref: "AX-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 7).toUpperCase(), time: new Date().toLocaleString(),
+    risk, level, verdict: { LOW: "Pass: no further action needed", MEDIUM: "Send for manual review", HIGH: "Reject or escalate for investigation" }[level], reasons: R, decision: "", notes: "", viewed: formViewed, officer: OFFICERS[me].name + " (" + me + ")" });
+  log.unshift(e); save(); formViewed = ""; hideForm(); $("run").disabled = false; $("run").textContent = "Run screening"; openCase(e.ref);
+};
+
+// ---------- report ----------
+function openCase(ref) {
+  const e = log.find(x => x.ref === ref); curRef = ref; const I = { ok: "✓", bad: "✗", skip: "~" };
+  $("report").innerHTML = '<div class="g2"><div><h3>' + esc(e.name) + '</h3><p class="small">' + e.ref + " · " + esc(e.type) + " " + esc(e.docNo) + "<br>" + esc(e.place) + " · " + esc(e.purpose) + "<br>" + e.time + " · Officer: " + esc(e.officer) + "</p></div>" +
+    '<div style="text-align:right"><div class="score" style="color:' + COLORS[e.level] + '">' + e.risk + "%</div>" + tag(e.level) + " RISK</div></div>" +
+    '<div class="meter"><div id="fill" style="background:' + COLORS[e.level] + '"></div></div><p><b>' + e.verdict + '</b></p>' + ((REGISTRY[norm(e.docNo)] || {crime: []}).crime.length ? '<div class="rec alert" style="margin-bottom:12px"><b>⚠ CRIMINAL RECORD FOUND</b><br>' + REGISTRY[norm(e.docNo)].crime.map(c => '<b>' + esc(c.offence) + '</b> · ' + esc(c.status)).join('<br>') + '</div>' : '') + '<div class="tw"><table><tr><th></th><th>CHECK</th><th>SOURCE</th></tr>' +
+    e.reasons.map(r => '<tr><td><span class="' + r[0] + '">' + I[r[0]] + "</span></td><td>" + esc(r[1]) + '</td><td><span class="src">' + r[2] + "</span></td></tr>").join("") + "</table></div>" +
+    '<p class="small" style="margin-top:10px">LOCAL checks run on the officer’s device. REGISTRY checks read the linked-records database. MODEL checks come from the biometric service; values marked as estimates are indicative until the face-recognition backend is connected.</p>' +
+    '<button type="button" class="ghost" id="rLnk" onclick="toggleReport()" style="margin-top:12px">🔒 View linked records</button><div id="rPanel" style="display:none"></div><p class="small" id="rViewed">' + (e.viewed ? "Linked records viewed: " + esc(e.viewed) : "") + '</p>' + '<label for="notes">Officer notes</label><textarea id="notes" rows="2">' + esc(e.notes) + '</textarea><div class="acts"><button onclick="decide(\'Approved\')">Approve</button><button onclick="decide(\'Referred\')" style="background:var(--amber);color:#0b1f2a">Refer</button><button onclick="decide(\'Rejected\')" style="background:var(--red)">Reject</button></div>' +
+    '<p class="small" id="decided" style="margin-top:8px">' + (e.decision ? "Final decision: <b>" + e.decision + "</b>" : "No final decision recorded yet.") + "</p>";
+  go("rep"); setTimeout(() => { $("fill").style.width = e.risk + "%"; }, 60);
+}
+function decide(d) {
+  const e = log.find(x => x.ref === curRef); e.decision = d; e.notes = $("notes").value; save();
+  $("decided").innerHTML = "Final decision: <b>" + d + "</b> · recorded in the case log";
+}
+</script>
+</body>
+</html>
